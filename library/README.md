@@ -154,6 +154,19 @@ curl -X POST "http://localhost:7070/reservations?memberId=1&bookId=1"
 curl -X POST http://localhost:7070/reservations/1/fulfill
 ```
 
+## Performance
+
+`GET /books` is paginated (see the REST API table). Measured with 10,000 books at concurrency 50, median of three JMeter runs:
+
+| Metric | Before | After |
+|---|---|---|
+| p95 latency | 4424 ms | 88 ms |
+| Bytes per response | 83,057 | 463 |
+
+The browser shows the first 100 books and the total. Method, full results and limitations: [`docs/benchmark-stage-4.md`](docs/benchmark-stage-4.md).
+
+Closed: performance baseline (#19) and unbounded result set (#20). Open: response compression (#21, not present because Javalin already compresses) and read cache (#22).
+
 ## gRPC API
 
 The member module is also a gRPC service. The contract is `src/main/proto/member.proto`. The server binds to

@@ -21,6 +21,7 @@ The prompt of row 3 has several lines, so it is copied verbatim in the "Full pro
 | 15     | claude-sonnet-5-5 | update the GET /books row in README.md as described in 3.2 | `README.md`, `docs/prompts-stage-4.md` |
 | 16     | claude-sonnet-5-5 | fix the outdated database in run as well | `README.md`, `docs/prompts-stage-4.md` |
 | 17     | claude-sonnet-5-5 | Write BookPagination Test. Use the in-memory database. Create 25 books. Check the page size, the order, the total, the last page, and the three bad inputs. | `src/test/java/cl/ucn/disc/arqsist/library/BookPaginationTest.java` (new), `docs/prompts-stage-4.md` |
+| 18     | claude-sonnet-5-5 | Write docs/benchmark-stage-4.md with the template of change 4 of refactor.stage-4, including the two charts, and add the Performance section to README.md | `docs/benchmark-stage-4.md` (new), `docs/bench/chart-throughput.png` (new), `docs/bench/chart-p95.png` (new), `README.md`, `docs/prompts-stage-4.md` |
 
 ## Full prompt text
 
