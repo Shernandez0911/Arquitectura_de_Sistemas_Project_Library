@@ -20,6 +20,7 @@ The prompt of row 3 has several lines, so it is copied verbatim in the "Full pro
 | 14     | claude-sonnet-5-5 | Apply the changes described in layer "Read page and size. Use the defaults. Call the service." of point 3.2 to app.js | `resources/public/app.js`, `docs/prompts-stage-4.md` |
 | 15     | claude-sonnet-5-5 | update the GET /books row in README.md as described in 3.2 | `README.md`, `docs/prompts-stage-4.md` |
 | 16     | claude-sonnet-5-5 | fix the outdated database in run as well | `README.md`, `docs/prompts-stage-4.md` |
+| 17     | claude-sonnet-5-5 | Write BookPagination Test. Use the in-memory database. Create 25 books. Check the page size, the order, the total, the last page, and the three bad inputs. | `src/test/java/cl/ucn/disc/arqsist/library/BookPaginationTest.java` (new), `docs/prompts-stage-4.md` |
 
 ## Full prompt text
 
