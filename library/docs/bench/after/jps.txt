@@ -1,0 +1,2 @@
+﻿13036 cl.ucn.disc.arqsist.library.App -Xms512m -Xmx512m
+22780 jdk.jcmd/sun.tools.jps.Jps -Dapplication.home=C:\Users\Usuario\.jdks\corretto-22.0.2 -Xms8m -Djdk.module.main=jdk.jcmd
