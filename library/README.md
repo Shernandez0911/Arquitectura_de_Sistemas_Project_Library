@@ -96,14 +96,14 @@ docs/class-diagram.puml           # PlantUML class diagram
 
 Then open http://localhost:7070
 
-The SQLite database file `database.sqlite` is created in the project directory on first run and seeded with a few books
+The SQLite database file `database.db` is created in the project directory on first run and seeded with a few books
 and members.
 
 ## REST API
 
 | Method | Path                         | Description                                     |
 |--------|------------------------------|-------------------------------------------------|
-| GET    | `/books`                     | List all books                                  |
+| GET    | `/books?page=1&size=20`      | List books by page, ordered by `id`. Defaults: `page=1`, `size=20` (max 100). Returns `{items, page, size, total}`; HTTP 400 on bad input |
 | POST   | `/books`                     | Add a book `{title, author, isbn, totalCopies}` |
 | GET    | `/books/{id}`                | Get one book                                    |
 | GET    | `/members`                   | List all members                                |

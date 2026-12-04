@@ -39,6 +39,28 @@ public final class BookService {
     }
 
     /**
+     * Lists one page of the catalog, ordered by id ascending.
+     *
+     * @param page the page number, starting at 1.
+     * @param size the page size, between 1 and 100.
+     * @return the page, with its items and the total number of books. A page after the last
+     *         one has no items.
+     * @throws IllegalArgumentException if {@code page} is less than 1 or {@code size} is not
+     *                                  between 1 and 100.
+     */
+    public Page<Book> listPage(int page, int size) {
+        if (page < 1) {
+            throw new IllegalArgumentException("page must be >= 1");
+        }
+        if (size < 1 || size > 100) {
+            throw new IllegalArgumentException("size must be between 1 and 100");
+        }
+        long total = dao.count();
+        long offset = (long) (page - 1) * size;
+        return new Page<>(dao.listPage(offset, size), page, size, total);
+    }
+
+    /**
      * Finds a book by its id.
      *
      * @param id the book id.
