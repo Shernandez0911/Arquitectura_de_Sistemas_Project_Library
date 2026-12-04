@@ -1,0 +1,40 @@
+﻿
+
+Caption : Microsoft Windows 11 Home Single Language
+Version : 10.0.26100
+
+
+
+
+
+Name                      : AMD Ryzen 7 5800H with Radeon Graphics         
+NumberOfCores             : 8
+NumberOfLogicalProcessors : 16
+
+
+
+
+
+TotalPhysicalMemory : 14877257728
+
+
+
+
+------------------------------------------------------------
+Gradle 9.7.1
+------------------------------------------------------------
+
+Build time:    2026-08-19 14:16:09 UTC
+Revision:      92f0512e7f06d84621afba191f75e265363890cf
+
+Kotlin:        2.4.0
+Groovy:        4.0.32
+Ant:           Apache Ant(TM) version 1.10.17 compiled on April 6 2026
+Launcher JVM:  22.0.2 (Amazon.com Inc. 22.0.2+9-FR)
+Daemon JVM:    C:\Users\Usuario\.jdks\corretto-22.0.2 (no Daemon JVM specified, using current Java home)
+OS:            Windows 11 10.0 amd64
+
+This is ApacheBench, Version 2.3 <$Revision: 1903618 $>
+Copyright 1996 Adam Twiss, Zeus Technology Ltd, http://www.zeustech.net/
+Licensed to The Apache Software Foundation, http://www.apache.org/
+
