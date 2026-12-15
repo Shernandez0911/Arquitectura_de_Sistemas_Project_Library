@@ -9,10 +9,28 @@ Files attached to a prompt are not part of its text.
 | 3 | claude-sonnet-5-5 | See prompt 3 below. | `docs/c4-stage-5.md` (new) |
 | 4 | claude-sonnet-5-5 | compare the diagram to the code itself to verify it's accurate | None |
 | 5 | claude-sonnet-5-5 | change the CDN description | `docs/c4-stage-5.md` |
+| 6 | claude-sonnet-5-5 | See prompt 6 below. | `docs/c4-stage-5.md` |
+| 7 | claude-sonnet-5-5 | See prompt 7 below. | `docs/c4-stage-5.md` |
+| 8 | claude-sonnet-5-5 | compare against the checklist in 2.5 | None |
+| 9 | claude-sonnet-5-5 | fix the types | `docs/c4-stage-5.md` |
 
 ## Prompt 3
 
 ```text
 Write request A1. Draw the C4
 level 1 diagram of the library app in C4-PlantUML.
+```
+
+## Prompt 6
+
+```text
+Write request A2. Draw the C4
+level 2 diagram of the library app in the c4-stage-5.md file
+```
+
+## Prompt 7
+
+```text
+Write request A3. Draw the C4
+level 3 diagram of the library app in the c4-stage-5.md file
 ```
