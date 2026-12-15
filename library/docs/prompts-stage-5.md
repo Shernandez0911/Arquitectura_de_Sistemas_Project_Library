@@ -13,6 +13,8 @@ Files attached to a prompt are not part of its text.
 | 7 | claude-sonnet-5-5 | See prompt 7 below. | `docs/c4-stage-5.md` |
 | 8 | claude-sonnet-5-5 | compare against the checklist in 2.5 | None |
 | 9 | claude-sonnet-5-5 | fix the types | `docs/c4-stage-5.md` |
+| 10 | claude-sonnet-5-5 | Write the changes from request B1 into App.java | `src/main/java/cl/ucn/disc/arqsist/library/App.java` |
+| 11 | claude-sonnet-5-5 | continue with MemberClientApp.java | `src/main/java/cl/ucn/disc/arqsist/library/MemberClientApp.java` |
 
 ## Prompt 3
 

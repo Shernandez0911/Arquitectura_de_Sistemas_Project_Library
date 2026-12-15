@@ -29,8 +29,13 @@ public final class MemberClientApp {
      * @param args the member IDs to read
      */
     public static void main(String[] args) {
+        // Read the server host from the environment. The default keeps the local run as it was.
+        String grpcTargetHost = System.getenv().getOrDefault("GRPC_TARGET_HOST", MemberGrpcService.HOST);
+        // Log only this value. Never log the other environment variables.
+        log.info("configuration: GRPC_TARGET_HOST={}", grpcTargetHost);
+
         // try-with-resources closes the channel before a catch block runs.
-        try (MemberClient client = new MemberClient(MemberGrpcService.HOST, MemberGrpcService.PORT)) {
+        try (MemberClient client = new MemberClient(grpcTargetHost, MemberGrpcService.PORT)) {
             // List every member that the server has.
             for (Member member : client.findAll()) {
                 log.info("member {}: {} <{}>", member.getId(), member.getName(), member.getEmail());
