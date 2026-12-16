@@ -1,0 +1,17 @@
+# Build output and caches
+build/
+.gradle/
+# Version control and IDE files
+.git/
+.idea/
+# Documentation
+docs/
+# Local data. The database never goes into the image.
+database.db
+**/*.db
+# Logs
+*.log
+# The Docker files themselves
+Dockerfile
+docker-compose.yaml
+.dockerignore

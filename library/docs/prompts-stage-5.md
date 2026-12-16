@@ -15,6 +15,7 @@ Files attached to a prompt are not part of its text.
 | 9 | claude-sonnet-5-5 | fix the types | `docs/c4-stage-5.md` |
 | 10 | claude-sonnet-5-5 | Write the changes from request B1 into App.java | `src/main/java/cl/ucn/disc/arqsist/library/App.java` |
 | 11 | claude-sonnet-5-5 | continue with MemberClientApp.java | `src/main/java/cl/ucn/disc/arqsist/library/MemberClientApp.java` |
+| 12 | claude-sonnet-5-5 | create a Dockerfile and .dockerignore considering the requirements for each file in request B2 | `Dockerfile` (new), `.dockerignore` (new) |
 
 ## Prompt 3
 
