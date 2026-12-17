@@ -1,0 +1,47 @@
+services:
+  # The library application: REST API, web page, and gRPC server in one JVM.
+  library:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: library:stage5
+    ports:
+      # The browser reaches the REST API and the web page here.
+      - "7070:7070"
+      # The gRPC server has no TLS and no authentication. Bind it to the host loopback only.
+      - "127.0.0.1:50051:50051"
+    volumes:
+      # The SQLite file is in /data. The named volume keeps it when the container is removed.
+      - library-data:/data
+    environment:
+      # The start script puts JAVA_OPTS after the default options, so these values win.
+      # The initial heap must not be larger than the maximum heap.
+      JAVA_OPTS: "-Xms128m -Xmx256m"
+    restart: unless-stopped
+    healthcheck:
+      # The JRE image has no curl and no wget. Bash opens a TCP connection to the REST port instead.
+      test: ["CMD", "bash", "-c", "</dev/tcp/127.0.0.1/7070"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 20s
+
+  # The example gRPC client. It runs once, prints the members, and exits.
+  # Run it with: docker compose run --rm member-client 1 2
+  member-client:
+    # The same image as the library service. No second build.
+    image: library:stage5
+    environment:
+      # The default Compose network resolves the service name to the container.
+      GRPC_TARGET_HOST: library
+    # Run the client class directly. The image start script runs the server.
+    entrypoint: ["java", "-cp", "/app/lib/*", "cl.ucn.disc.arqsist.library.MemberClientApp"]
+    depends_on:
+      library:
+        condition: service_healthy
+    # "docker compose up" does not start this service. Use "--profile tools" or "docker compose run".
+    profiles: ["tools"]
+    restart: "no"
+
+volumes:
+  library-data:

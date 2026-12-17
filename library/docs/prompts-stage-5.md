@@ -16,6 +16,8 @@ Files attached to a prompt are not part of its text.
 | 10 | claude-sonnet-5-5 | Write the changes from request B1 into App.java | `src/main/java/cl/ucn/disc/arqsist/library/App.java` |
 | 11 | claude-sonnet-5-5 | continue with MemberClientApp.java | `src/main/java/cl/ucn/disc/arqsist/library/MemberClientApp.java` |
 | 12 | claude-sonnet-5-5 | create a Dockerfile and .dockerignore considering the requirements for each file in request B2 | `Dockerfile` (new), `.dockerignore` (new) |
+| 13 | claude-sonnet-5-5 | add image size to readme | `README.md` |
+| 14 | claude-sonnet-5-5 | create docker-compose.yaml including both services as described in the requirements of request B3 | `docker-compose.yaml` (new) |
 
 ## Prompt 3
 
