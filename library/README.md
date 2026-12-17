@@ -188,6 +188,11 @@ Start the app with `./gradlew run`. Then run the client in a second terminal:
 ./gradlew runClient --args="1 2"
 ```
 
+## Docker
+
+The image `library:stage5` has a disk usage of 489 MB. Its content size is 142 MB.
+Get these values with `docker image ls library:stage5`.
+
 ## Build & tests
 
 ```bash
