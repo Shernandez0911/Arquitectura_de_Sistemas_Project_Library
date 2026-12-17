@@ -190,8 +190,227 @@ Start the app with `./gradlew run`. Then run the client in a second terminal:
 
 ## Docker
 
+Docker Compose runs the application in a container. The file `docker-compose.yaml` describes the services. The `Dockerfile` makes the image `library:stage5`.
+Stop `./gradlew run` first. It uses the same ports: 7070 and 50051.
+
+### Commands
+
+Build the image and start the application:
+
+```bash
+docker compose up -d --build
+```
+
+Wait until `docker compose ps` shows `library` as `healthy`. Then open `http://localhost:7070`.
+
+Show the logs:
+
+```bash
+docker compose logs -f library
+```
+
+Stop the application:
+
+```bash
+docker compose down
+```
+
+This command removes the container. It keeps the data.
+
+### gRPC client
+
+The client is in the Compose profile `tools`. The command `docker compose up` does not start it. Run the client in a container:
+
+```bash
+docker compose run --rm member-client
+docker compose run --rm member-client 1 2
+```
+
+The client lists all members. Then it reads each member ID that you give. It exits with code 1 if a member is not found.
+
+### Data
+
+The database file is `/data/database.db`. It is in the Docker volume `library-data`. The data stays after `docker compose down`.
+Compose adds the project name to the volume name. For the folder `library`, the full name is `library_library-data`.
+
+To delete the data, run:
+
+```bash
+docker compose down -v
+```
+
+This command deletes all books, members, loans, and reservations. The next start creates a new database with the seed data.
+
+### Environment variables
+
+| Variable           | Used by               | Default in the code | Value in Docker                   |
+|--------------------|-----------------------|---------------------|-----------------------------------|
+| `DB_PATH`          | Application           | `database.db`       | `/data/database.db` (image)       |
+| `GRPC_BIND_HOST`   | Application           | `127.0.0.1`         | `0.0.0.0` (image)                 |
+| `GRPC_TARGET_HOST` | `MemberClientApp`     | `127.0.0.1`         | `library` (`docker-compose.yaml`) |
+
+The gRPC port is always 50051. The application logs `DB_PATH` and `GRPC_BIND_HOST` at start. The client logs `GRPC_TARGET_HOST`.
+
+### Image size
+
 The image `library:stage5` has a disk usage of 489 MB. Its content size is 142 MB.
 Get these values with `docker image ls library:stage5`.
+
+### Security limits
+
+- The gRPC server has no TLS. It has no authentication.
+- Compose publishes port 50051 on the host loopback (`127.0.0.1`) only. Other computers cannot connect to it.
+- The client and the server use plain gRPC in the Compose network.
+- The REST API has no authentication. Compose publishes port 7070 on all interfaces.
+
+### Acceptance cases
+
+The cases ran in Windows PowerShell on 16 December 2026. The cases start from a clean state: `docker compose down -v`.
+Long output is cut. Each cut is marked with `...`.
+
+**Case 1.** Build and start. All build layers came from the cache.
+
+```text
+docker compose --progress=plain up -d --build
+...
+ Image library:stage5 Built
+ Volume library_library-data Created
+ Network library_default Created
+ Container library-library-1 Started
+
+docker compose ps
+NAME                IMAGE            COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+library-library-1   library:stage5   "/__cacert_entrypoin…"   library   24 seconds ago   Up 23 seconds (healthy)   0.0.0.0:7070->7070/tcp, [::]:7070->7070/tcp, 127.0.0.1:50051->50051/tcp
+```
+
+**Case 2.** Open `http://localhost:7070` in the browser. The page shows these counts: 3 books, 3 members, 2 active loans, and 1 overdue loan.
+The book table has "Clean Code", "The Pragmatic Programmer", and "Design Patterns".
+
+**Case 3.** In Windows PowerShell, `curl` is an alias of `Invoke-WebRequest`. Use `curl.exe` to see only the JSON.
+
+```text
+curl http://localhost:7070/members
+StatusCode        : 200
+StatusDescription : OK
+Content           : [{"id":1,"name":"Ada Lovelace","email":"ada@example.com"},{"id":2,"name":"Grace Hopper","email":"grace@example.com"},{"id":3,"name":"Alan Turing","email":"alan@example.com"}]
+```
+
+**Case 4.** The client logs one line for each member. The exit code is 0.
+
+```text
+docker compose run --rm member-client
+2026-12-17 00:28:28.434 INFO  c.u.d.a.library.MemberClientApp - configuration: GRPC_TARGET_HOST=library
+2026-12-17 00:28:29.095 INFO  c.u.d.a.library.MemberClientApp - member 1: Ada Lovelace <ada@example.com>
+2026-12-17 00:28:29.095 INFO  c.u.d.a.library.MemberClientApp - member 2: Grace Hopper <grace@example.com>
+2026-12-17 00:28:29.095 INFO  c.u.d.a.library.MemberClientApp - member 3: Alan Turing <alan@example.com>
+```
+
+**Case 5.** The client lists the members first. Then it logs the error. The exit code is 1.
+
+```text
+docker compose run --rm member-client 9999
+2026-12-17 00:28:43.070 INFO  c.u.d.a.library.MemberClientApp - configuration: GRPC_TARGET_HOST=library
+2026-12-17 00:28:43.514 INFO  c.u.d.a.library.MemberClientApp - member 1: Ada Lovelace <ada@example.com>
+2026-12-17 00:28:43.515 INFO  c.u.d.a.library.MemberClientApp - member 2: Grace Hopper <grace@example.com>
+2026-12-17 00:28:43.515 INFO  c.u.d.a.library.MemberClientApp - member 3: Alan Turing <alan@example.com>
+2026-12-17 00:28:43.581 ERROR c.u.d.a.library.MemberClientApp - member not found: Member not found: 9999
+```
+
+**Case 6.** The member "Test" was registered in the UI. The option `--wait` makes `up` wait until `library` is healthy.
+
+```text
+curl.exe -s http://localhost:7070/members
+[{"id":1,"name":"Ada Lovelace","email":"ada@example.com"},{"id":2,"name":"Grace Hopper","email":"grace@example.com"},{"id":3,"name":"Alan Turing","email":"alan@example.com"},{"id":4,"name":"Test","email":"Test@example.com"}]
+
+docker compose down
+ ✔ Container library-library-1 Removed
+ ✔ Network library_default     Removed
+
+docker compose up -d --wait
+ ✔ Network library_default     Created
+ ✔ Container library-library-1 Healthy
+
+curl.exe -s http://localhost:7070/members
+[{"id":1,"name":"Ada Lovelace","email":"ada@example.com"},{"id":2,"name":"Grace Hopper","email":"grace@example.com"},{"id":3,"name":"Alan Turing","email":"alan@example.com"},{"id":4,"name":"Test","email":"Test@example.com"}]
+```
+
+**Case 7.** The volume is new after `down -v`. The log of this start shows that the application seeded the database.
+The log was read later with `docker compose logs library`.
+
+```text
+docker compose down -v
+ ✔ Container library-library-1 Removed
+ ✔ Volume library_library-data Removed
+ ✔ Network library_default     Removed
+
+docker compose up -d
+ ✔ Volume library_library-data Created
+ ✔ Network library_default     Created
+ ✔ Container library-library-1 Started
+
+library-1  | 2026-12-17 00:31:15.904 INFO  cl.ucn.disc.arqsist.library.App - seeding the database if empty
+library-1  | 2026-12-17 00:31:15.908 DEBUG c.u.disc.arqsist.library.db.Database - Seeding books
+library-1  | 2026-12-17 00:31:15.928 DEBUG c.u.disc.arqsist.library.db.Database - Seeding members
+library-1  | 2026-12-17 00:31:15.940 DEBUG c.u.disc.arqsist.library.db.Database - Seeding loans
+...
+library-1  | 2026-12-17 00:31:15.965 DEBUG c.u.disc.arqsist.library.db.Database - Seeding reservations
+```
+
+**Case 8.** The user is not root.
+
+```text
+docker compose exec library id
+uid=999(app) gid=999(app) groups=999(app)
+```
+
+**Case 9.** The stop takes 0.7 seconds. The log shows both stop lines.
+
+```text
+docker compose stop library
+ ✔ Container library-library-1 Stopped                                                                                                          0.7s
+
+docker compose logs library
+...
+library-1  | 2026-12-17 00:32:13.424 INFO  cl.ucn.disc.arqsist.library.App - stopping the web server
+library-1  | 2026-12-17 00:32:13.424 INFO  cl.ucn.disc.arqsist.library.App - stopping the gRPC server
+...
+library-1  | 2026-12-17 00:32:13.431 INFO  io.javalin.Javalin - Javalin has stopped
+```
+
+**Case 10.** One comment changed in a Java file. Layer 9 of 12 is the dependency layer. It stays in the cache.
+
+```text
+docker compose build
+ => CACHED [build  8/12] RUN echo 'syntax = "proto3"; message Stub {}' > src/main/proto/stub.proto
+ => CACHED [build  9/12] RUN ./gradlew installDist -x test --no-daemon
+ => CACHED [build 10/12] RUN rm -rf src build .gradle
+ => [build 11/12] COPY src ./src
+ => [build 12/12] RUN ./gradlew installDist -x test --no-daemon                                                                               11.6s
+...
+ ✔ Image library:stage5 Built                                                                                                                  13.5s
+```
+
+**Case 11.** The command starts only `library`. The service `member-client` is not in the list.
+
+```text
+docker compose up -d
+ ✔ Container library-library-1 Started
+
+docker compose ps -a
+NAME                IMAGE        COMMAND                  SERVICE   CREATED         STATUS                    PORTS
+library-library-1   sha256:...   "/__cacert_entrypoin…"   library   8 minutes ago   Up 16 seconds (healthy)   0.0.0.0:7070->7070/tcp, [::]:7070->7070/tcp, 127.0.0.1:50051->50051/tcp
+```
+
+**Case 12.** The image has a disk usage of 489 MB and a content size of 142 MB.
+
+```text
+docker image ls library:stage5
+IMAGE            ID             DISK USAGE   CONTENT SIZE   EXTRA
+library:stage5   f83588f49044        489MB          142MB    U
+
+docker image inspect library:stage5 --format "{{.Size}}"
+489109880
+```
 
 ## Build & tests
 
